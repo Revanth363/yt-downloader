@@ -1,0 +1,6 @@
+backend/ffmpeg.exe
+backend/yt-dlp.exe
+backend/downloads/
+backend/cookies.txt
+backend/node_modules/
+frontend/node_modules/
