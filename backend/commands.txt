@@ -1,0 +1,3 @@
+yt-dlp -f 248-sr+251 "https://youtu.be/uJlcSuxuVWg"
+
+yt-dlp --list-formats "https://youtu.be/uJlcSuxuVWg"
