@@ -1,244 +1,67 @@
-# 🎥 YouTube Downloader
+# YT Downloader (Mobile APK & Local Web App)
 
-A full-stack YouTube downloader built with **React**, **Node.js**,
-**Express**, **yt-dlp**, and **FFmpeg**.
+A private, on-device YouTube & media downloader built to run on your **own IP** (mobile or home network) instead of cloud datacenter IPs.
+
+Includes:
+- **Android App (`mobile/`)**: Standalone Expo (React Native) APK powered by `youtubedl-android` (`yt-dlp` + `ffmpeg`)—no external server or Termux required.
+- **Local Web App (`backend/` + `frontend/`)**: Node.js + Express backend serving a React + Tailwind UI on `http://localhost:5000`.
+
+---
 
 ## Features
 
--   Fetch all available video and audio formats.
--   Select custom video and audio quality.
--   Download MP4 or MP3.
--   Real-time download progress using Server-Sent Events (SSE).
--   Automatically merges separate video and audio streams into a single
-    MP4 using **FFmpeg**.
+- Fetch all available **Video** and **Audio** formats with human-readable quality labels (`144p` to `1080p Full HD`, `48–160 kbps` audio).
+- Select **both** a video stream and an audio stream—automatically merged into `.mp4` using **FFmpeg**.
+- Tap **Download** without selecting a format to download `bestvideo+bestaudio/best`.
+- Live download progress bar and status updates.
+- Saves directly to `Downloads/YTDownloader` on Android.
 
-------------------------------------------------------------------------
+---
 
-# Why FFmpeg is Required
+## Project Structure
 
-For high-quality videos, YouTube usually provides:
-
--   🎥 Video-only stream
--   🔊 Audio-only stream
-
-Your backend downloads both streams using **yt-dlp** and then **FFmpeg
-merges them into a single MP4 file**.
-
-Flow:
-
-``` text
-React Frontend
-      │
-      ▼
-Express Backend
-      │
-      ▼
-yt-dlp
-      │
-      ├── Downloads Video Stream
-      └── Downloads Audio Stream
-              │
-              ▼
-        FFmpeg Merge
-              │
-              ▼
-     Final MP4 File
-              │
-              ▼
-downloads/
+```text
+yt-local-downloader/
+├── mobile/          # Expo React Native Android app (EAS Build)
+│   ├── plugins/     # Custom Expo config plugin for youtubedl-android & ffmpeg
+│   ├── App.js       # Mobile UI
+│   ├── app.json     # Expo & Android permissions config
+│   └── eas.json     # EAS Build APK profile
+├── backend/         # Node.js + Express server (yt-dlp + ffmpeg)
+└── frontend/        # React + Vite + Tailwind web UI (PWA-ready)
 ```
 
-Without FFmpeg, high-quality video downloads would often have **no
-audio**, because YouTube delivers the best video and audio separately.
+---
 
-------------------------------------------------------------------------
+## 1. Android APK (`mobile/`)
 
-# Project Structure
+Build a standalone `.apk` in the cloud using **Expo EAS Build** (no Android Studio required):
 
-``` text
-yt-downloader/
-│
-├── backend/
-│   ├── server.js
-│   ├── package.json
-│   ├── downloads/
-│   ├── cookies.txt      (Create manually)
-│   ├── yt-dlp.exe       (Download manually)
-│   └── ffmpeg.exe       (Download manually)
-│
-└── frontend/
-    ├── src/
-    ├── public/
-    └── package.json
-```
-
-------------------------------------------------------------------------
-
-# Setup
-
-## 1. Install Node.js
-
-Install Node.js (v18 or later).
-
-------------------------------------------------------------------------
-
-## 2. Download yt-dlp
-
-Download the latest Windows executable from:
-
-https://github.com/yt-dlp/yt-dlp/releases/latest
-
-Place it here:
-
-``` text
-backend/yt-dlp.exe
-```
-
-------------------------------------------------------------------------
-
-## 3. Download FFmpeg
-
-Download a Windows build from:
-
-https://www.gyan.dev/ffmpeg/builds/
-
-Extract `ffmpeg.exe` and place it here:
-
-``` text
-backend/ffmpeg.exe
-```
-
-------------------------------------------------------------------------
-
-## 4. Export Cookies
-
-Export your YouTube cookies and save them as:
-
-``` text
-backend/cookies.txt
-```
-
-------------------------------------------------------------------------
-
-## 5. Install Dependencies
-
-### Backend
-
-``` bash
-cd backend
+```bash
+cd mobile
 npm install
+npx eas login
+npx eas build -p android --profile preview
 ```
 
-### Frontend
+Once the build finishes, download and install the `.apk` directly on your Android device.
 
-``` bash
+---
+
+## 2. Local Web App (`backend/` + `frontend/`)
+
+### Build the frontend
+```bash
 cd frontend
 npm install
+npm run build
 ```
 
-------------------------------------------------------------------------
-
-## 6. Run
-
-Backend:
-
-``` bash
+### Start the server
+```bash
 cd backend
+npm install
 node server.js
 ```
 
-Frontend:
-
-``` bash
-cd frontend
-npm run dev
-```
-
-------------------------------------------------------------------------
-
-# Backend Architecture
-
-``` text
-             User
-               │
-               ▼
-        React Frontend
-               │
-               ▼
-        Express Backend
-               │
-               ▼
-            yt-dlp
-      ┌────────┴────────┐
-      │                 │
-      ▼                 ▼
- Video Stream     Audio Stream
-      │                 │
-      └──────┬──────────┘
-             ▼
-      FFmpeg Merge
-             ▼
-     Final MP4 / MP3
-             ▼
- downloads/
-             ▼
- Progress via SSE
-             ▼
- React UI
-```
-
-------------------------------------------------------------------------
-
-# API Endpoints
-
-## Get Formats
-
-`GET /formats?url=<youtube-url>`
-
-Returns:
-
--   Video formats
--   Audio formats
--   Format IDs
-
-------------------------------------------------------------------------
-
-## Download
-
-`GET /download`
-
-Supports:
-
--   Custom video format
--   Custom audio format
--   MP4
--   MP3
--   Live progress
-
-------------------------------------------------------------------------
-
-# Technologies
-
--   React
--   Vite
--   Node.js
--   Express
--   yt-dlp
--   FFmpeg
--   Server-Sent Events (SSE)
-
-------------------------------------------------------------------------
-
-# Notes
-
-The following are intentionally excluded from Git:
-
--   `backend/ffmpeg.exe`
--   `backend/yt-dlp.exe`
--   `backend/cookies.txt`
--   `backend/downloads/`
--   `backend/node_modules/`
--   `frontend/node_modules/`
-
-After cloning the repository, download the required executables and
-place them in the `backend` folder before starting the application.
+Open `http://localhost:5000` in your browser.

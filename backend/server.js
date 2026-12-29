@@ -26,7 +26,9 @@ where yt-dlp
 */
 
 const ytDlpPath =
-  "C:\\Users\\revan\\AppData\\Local\\Programs\\Python\\Python310\\Scripts\\yt-dlp.exe";
+  process.platform === "win32"
+    ? "C:\\Users\\revan\\AppData\\Local\\Programs\\Python\\Python310\\Scripts\\yt-dlp.exe"
+    : "yt-dlp";
 
 const cookiesPath = path.join(__dirname, "cookies.txt");
 
@@ -441,6 +443,30 @@ app.get("/download", (req, res) => {
   });
 });
 
-app.listen(5000, () => {
+// =========================
+// SERVER HEALTH & CONTROL
+// =========================
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.post("/stop", (req, res) => {
+  res.json({ status: "stopping" });
+  console.log("Stop requested from UI — shutting down server...");
+  setTimeout(() => {
+    process.exit(0);
+  }, 200);
+});
+
+const frontendDist = path.join(__dirname, "..", "frontend", "dist");
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.get("/", (req, res) => {
+    res.sendFile(path.join(frontendDist, "index.html"));
+  });
+}
+
+app.listen(5000, "0.0.0.0", () => {
   console.log("Backend running on http://localhost:5000");
 });

@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "YT Downloader",
+    "slug": "yt-local-downloader",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.ytlocal.downloader",
+      "permissions": [
+        "INTERNET",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_EXTERNAL_STORAGE",
+        "READ_MEDIA_VIDEO",
+        "READ_MEDIA_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ],
+      "./plugins/withYoutubeDL"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "9a2740bf-5c2d-4692-b0af-cbe419c3cd1f"
+      }
+    },
+    "icon": "./assets/icon.png"
+  }
+}
