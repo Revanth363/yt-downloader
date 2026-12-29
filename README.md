@@ -8,6 +8,25 @@ Includes:
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Mobile["Android APK (mobile/)"]
+        MUI["React Native UI (App.js)"] --> NBridge["YoutubeDLModule.kt"]
+        NBridge --> MYT["yt-dlp + FFmpeg (youtubedl-android)"]
+        MYT --> MOut["Downloads/YTDownloader"]
+    end
+
+    subgraph Web["Local Web App (backend/ + frontend/)"]
+        WUI["React + Tailwind UI"] --> API["Express Server (:5000)"]
+        API --> WYT["yt-dlp + FFmpeg"]
+        WYT --> WOut["backend/downloads/"]
+    end
+```
+
+---
+
 ## Features
 
 - Fetch all available **Video** and **Audio** formats with human-readable quality labels (`144p` to `1080p Full HD`, `48–160 kbps` audio).
